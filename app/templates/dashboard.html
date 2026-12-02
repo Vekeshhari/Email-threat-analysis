@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-1">Security overview</h1>
+    <p class="text-secondary mb-0">Live statistics computed from your stored scans.</p>
+  </div>
+  <a class="btn btn-accent" href="{{ url_for('email.analyze') }}">+ Analyze email</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl"><div class="card stat-card"><div class="stat-icon">📨</div><div><div class="stat-label">Emails analysed</div><div class="stat-value" data-stat="total">–</div></div></div></div>
+  <div class="col-6 col-xl"><div class="card stat-card"><div class="stat-icon">✅</div><div><div class="stat-label">Safe</div><div class="stat-value text-safe" data-stat="safe">–</div></div></div></div>
+  <div class="col-6 col-xl"><div class="card stat-card"><div class="stat-icon">⚠️</div><div><div class="stat-label">Suspicious</div><div class="stat-value text-warn" data-stat="suspicious">–</div></div></div></div>
+  <div class="col-6 col-xl"><div class="card stat-card"><div class="stat-icon">🎭</div><div><div class="stat-label">Spoofing detections</div><div class="stat-value text-purple" data-stat="spoofed">–</div></div></div></div>
+  <div class="col-6 col-xl"><div class="card stat-card"><div class="stat-icon">☣️</div><div><div class="stat-label">Malicious emails</div><div class="stat-value text-danger" data-stat="malicious">–</div></div></div></div>
+  <div class="col-6 col-xl"><div class="card stat-card"><div class="stat-icon">🔗</div><div><div class="stat-label">Malicious URL checks</div><div class="stat-value text-danger" data-stat="malicious_urls">–</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-4">
+    <div class="card p-4 h-100">
+      <h2 class="h6 text-secondary text-uppercase mb-3">Threat distribution</h2>
+      <div class="chart-box"><canvas id="distChart" aria-label="Threat distribution chart"></canvas></div>
+      <div id="dist-empty" class="empty-state d-none">No scans yet. Analyse an email to populate this chart.</div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card p-4 h-100">
+      <h2 class="h6 text-secondary text-uppercase mb-3">Analysis activity · last 14 days</h2>
+      <div class="chart-box"><canvas id="timelineChart" aria-label="Analysis activity timeline"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 text-secondary text-uppercase mb-0">Recent scans</h2>
+    <a href="{{ url_for('history.index') }}" class="small">View all →</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-dark table-hover align-middle mb-0">
+      <thead><tr><th>ID</th><th>Sender</th><th>Subject</th><th>Classification</th><th>Risk</th><th>When</th></tr></thead>
+      <tbody id="recent-body"><tr><td colspan="6" class="text-center text-secondary py-4">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

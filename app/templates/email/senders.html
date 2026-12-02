@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Trusted Senders{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-1">Trusted senders</h1>
+    <p class="text-secondary mb-0">Addresses you trust. New senders are compared against this list to detect lookalikes and spoofing.</p>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-4">
+      <h2 class="h6 text-secondary text-uppercase mb-3">Add a trusted sender</h2>
+      <form method="post" action="{{ url_for('email.add_sender') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label" for="email">Email address</label>
+        <input class="form-control mb-3" id="email" name="email" type="email" required maxlength="255" placeholder="ceo@company.com">
+        <button class="btn btn-accent w-100" type="submit">Add trusted sender</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <h2 class="h6 text-secondary text-uppercase mb-3">Your trusted senders ({{ senders|length }})</h2>
+      {% if senders %}
+      <div class="table-responsive">
+        <table class="table table-dark align-middle mb-0">
+          <thead><tr><th>Address</th><th>Added</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+          {% for s in senders %}
+            <tr>
+              <td class="text-break">{{ s.email_id }}</td>
+              <td class="small text-secondary">{{ s.time_received }}</td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('email.remove_sender') }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="email" value="{{ s.email_id }}">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">No trusted senders yet. Add the addresses your organisation uses so lookalikes can be detected.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

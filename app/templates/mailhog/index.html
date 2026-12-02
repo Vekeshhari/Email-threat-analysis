@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}MailHog Monitor{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-1">MailHog test inbox</h1>
+    <p class="text-secondary mb-0">Pulls messages from your local MailHog test server and analyses any you have not processed yet.</p>
+  </div>
+  <button id="sync-btn" class="btn btn-accent" type="button">⟳ Sync &amp; analyse</button>
+</div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-4">
+      <h2 class="h6 text-secondary text-uppercase mb-3">Configuration</h2>
+      <dl class="meta-list mb-3"><dt>API endpoint</dt><dd class="text-break">{{ api_url }}</dd></dl>
+      <p class="small text-secondary mb-0">Each MailHog message ID is stored once per user, so repeated syncs never re-analyse the same email. This only reads your local test server.</p>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <div id="sync-summary" class="small text-secondary mb-3">Press “Sync &amp; analyse” to fetch new messages.</div>
+      <div class="table-responsive">
+        <table class="table table-dark align-middle mb-0">
+          <thead><tr><th>Message ID</th><th>Sender</th><th>Subject</th><th>Verdict</th><th></th></tr></thead>
+          <tbody id="sync-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/mailhog.js') }}"></script>{% endblock %}

@@ -1,0 +1,23 @@
+# Payment-change and bank-detail fraud phrases (one per line, lowercase, '#' for comments)
+change of bank details
+bank details have changed
+our banking details have changed
+updated bank details
+new bank details
+new account number
+updated iban
+new iban
+change our iban
+redirect the payment
+redirect payment
+change the beneficiary
+updated payment instructions
+new payment instructions
+send the payment to the new account
+payment to our new account
+change of account details
+bank account has changed
+do not call or email
+keep this confidential
+purchase gift cards
+buy gift cards

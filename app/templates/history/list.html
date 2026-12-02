@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Scan History{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-1">Scan history</h1>
+    <p class="text-secondary mb-0">Your analysed emails. Search, filter, sort and open any investigation report.</p>
+  </div>
+</div>
+<div class="card p-4">
+  <div class="row g-2 mb-3">
+    <div class="col-md-6">
+      <input id="search" class="form-control" type="search" placeholder="Search sender or subject…" aria-label="Search scans">
+    </div>
+    <div class="col-md-4">
+      <select id="filter-class" class="form-select" aria-label="Filter by classification">
+        <option value="">All classifications</option>
+        <option value="safe">Safe</option>
+        <option value="suspicious">Suspicious</option>
+        <option value="spoofed">Spoofed</option>
+        <option value="malicious">Malicious</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-center justify-content-md-end">
+      <span id="result-count" class="small text-secondary"></span>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-dark table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th role="button" data-sort="sender" class="sortable">Sender</th>
+          <th role="button" data-sort="subject" class="sortable">Subject</th>
+          <th role="button" data-sort="classification" class="sortable">Classification</th>
+          <th role="button" data-sort="risk_score" class="sortable">Risk</th>
+          <th>Issues</th>
+          <th role="button" data-sort="created_at" class="sortable">Scanned</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="scan-body"></tbody>
+    </table>
+  </div>
+  <nav class="d-flex justify-content-between align-items-center mt-3">
+    <button id="prev-page" class="btn btn-sm btn-outline-secondary" type="button">← Previous</button>
+    <span id="page-info" class="small text-secondary"></span>
+    <button id="next-page" class="btn btn-sm btn-outline-secondary" type="button">Next →</button>
+  </nav>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/history.js') }}"></script>{% endblock %}

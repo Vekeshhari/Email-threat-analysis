@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Analyze Email{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-1">Email threat analysis</h1>
+    <p class="text-secondary mb-0">Upload an .eml file or paste the message details. Results are saved to your history.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="card p-4">
+      <form id="analyze-form" novalidate>
+        <div class="btn-group mode-toggle mb-4" role="group" aria-label="Input mode">
+          <input class="btn-check" type="radio" name="mode" id="mode-upload" value="upload" checked>
+          <label class="btn btn-outline-accent" for="mode-upload">Upload .eml</label>
+          <input class="btn-check" type="radio" name="mode" id="mode-manual" value="manual">
+          <label class="btn btn-outline-accent" for="mode-manual">Manual entry</label>
+        </div>
+
+        <div id="upload-section">
+          <label class="dropzone" for="eml_file">
+            <span class="dropzone-icon">📎</span>
+            <span id="file-name">Choose a .eml file (max 5 MB)</span>
+            <input id="eml_file" name="eml_file" type="file" accept=".eml,message/rfc822" class="visually-hidden">
+          </label>
+        </div>
+
+        <div id="manual-section" class="d-none">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="sender">Sender email</label>
+              <input class="form-control" id="sender" name="sender" type="email" maxlength="255" placeholder="billing@example.com">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="subject">Subject</label>
+              <input class="form-control" id="subject" name="subject" maxlength="500">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="body">Body</label>
+              <textarea class="form-control" id="body" name="body" rows="8" maxlength="200000" placeholder="Paste the email body here…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="analyze-alert" class="alert alert-danger mt-4 d-none" role="alert"></div>
+        <div class="d-flex justify-content-end mt-4">
+          <button id="analyze-submit" class="btn btn-accent px-4" type="submit">Run analysis</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card p-4">
+      <h2 class="h6 text-secondary text-uppercase mb-3">What is checked</h2>
+      <ul class="check-list mb-0">
+        <li>Suspicious keywords in subject and body</li>
+        <li>Sender lookalikes (character substitution) against your trusted senders</li>
+        <li>Levenshtein similarity to trusted senders</li>
+        <li>Links, display-vs-destination mismatches and URL shorteners</li>
+        <li>Link reputation via VirusTotal (requires an API key)</li>
+      </ul>
+      <p class="small text-secondary mt-3 mb-0">Only the full URL string is sent to VirusTotal. Email bodies and sender addresses are never sent.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/analyze.js') }}"></script>{% endblock %}

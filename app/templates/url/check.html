@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}URL Check{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-1">URL reputation check</h1>
+    <p class="text-secondary mb-0">Checks a link against VirusTotal. The URL string is sent to VirusTotal; nothing else is.</p>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-xl-7">
+    <div class="card p-4">
+      <form id="url-form" novalidate>
+        <label class="form-label" for="url">URL</label>
+        <div class="input-group">
+          <input class="form-control" id="url" name="url" type="url" maxlength="2048" placeholder="https://example.com/login" required>
+          <button id="url-submit" class="btn btn-accent px-4" type="submit">Check URL</button>
+        </div>
+      </form>
+      <div id="url-result" class="mt-4"></div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="card p-4 h-100">
+      <h2 class="h6 text-secondary text-uppercase mb-3">Recent checks</h2>
+      <div class="table-responsive">
+        <table class="table table-dark align-middle mb-0">
+          <thead><tr><th>URL</th><th>Reputation</th><th>Status</th></tr></thead>
+          <tbody id="recent-urls"><tr><td colspan="3" class="text-secondary text-center py-3">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/url.js') }}"></script>{% endblock %}

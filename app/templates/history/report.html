@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import badge %}
+{% block title %}Report #{{ d.scan.id }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-1">Investigation report <span class="text-secondary">#{{ d.scan.id }}</span></h1>
+    <p class="text-secondary mb-0">Analysed {{ d.scan.created_at }} · source: {{ d.scan.source }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-accent" href="{{ url_for('history.report_pdf', scan_id=d.scan.id) }}">⬇ Export PDF</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('history.index') }}">← Back</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-4">
+    <div class="card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <div class="stat-label">Overall verdict</div>
+          <div class="mt-1">{{ badge(d.scan.classification) }}</div>
+        </div>
+        <div class="text-end">
+          <div class="stat-label">Risk score</div>
+          <div class="risk-value">{{ d.scan.risk_score }}<span class="text-secondary fs-6">/100</span></div>
+        </div>
+      </div>
+      <div class="risk-bar mb-4"><div style="width: {{ d.scan.risk_score }}%"></div></div>
+      <dl class="meta-list mb-0">
+        <dt>Sender</dt><dd class="text-break">{{ d.scan.sender }}</dd>
+        <dt>Subject</dt><dd class="text-break">{{ d.scan.subject or '(no subject)' }}</dd>
+        <dt>Received</dt><dd>{{ d.scan.received_at }}</dd>
+        <dt>Issues found</dt><dd>{{ d.scan.issue_count }}</dd>
+      </dl>
+      {% if not d.is_known_sender %}
+      <form method="post" action="{{ url_for('history.trust_sender', scan_id=d.scan.id) }}" class="mt-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-accent w-100" type="submit">Mark sender as trusted</button>
+      </form>
+      {% else %}
+      <p class="small text-safe mt-4 mb-0">✓ Sender is on your trusted list.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-xl-8">
+    <div class="card p-4 mb-4">
+      <h2 class="h6 text-secondary text-uppercase mb-3">Analysis findings</h2>
+      {% if d.findings %}
+      <ul class="finding-list">
+        {% for f in d.findings %}
+        <li class="sev-{{ f.severity }}">
+          <span class="sev-tag">{{ f.severity }}</span>
+          <span class="text-secondary small">{{ f.category }}</span>
+          <div class="text-break">{{ f.message }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="empty-state">No findings recorded.</div>{% endif %}
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="card p-4 h-100">
+          <h2 class="h6 text-secondary text-uppercase mb-3">Suspicious keywords</h2>
+          {% if d.untrusted_terms %}
+            <div class="d-flex flex-wrap gap-2">{% for t in d.untrusted_terms %}<span class="chip">{{ t }}</span>{% endfor %}</div>
+          {% else %}<div class="text-secondary small">None detected.</div>{% endif %}
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card p-4 h-100">
+          <h2 class="h6 text-secondary text-uppercase mb-3">Spoofing &amp; lookalikes</h2>
+          {% if d.spoofed %}
+            {% for s in d.spoofed %}
+            <div class="small mb-2"><span class="text-danger">{{ s.mail }}</span> resembles <strong>{{ s.matched_with }}</strong> <span class="text-secondary">({{ s.method }})</span></div>
+            {% endfor %}
+          {% else %}<div class="text-secondary small">No spoofing detected.</div>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-4 mb-4">
+      <h2 class="h6 text-secondary text-uppercase mb-3">Attachments</h2>
+      {% if d.attachments %}
+      <div class="table-responsive">
+        <table class="table table-dark align-middle mb-0">
+          <thead><tr><th>File</th><th>Type</th><th class="text-end">Size</th><th>SHA-256</th><th>Risk</th></tr></thead>
+          <tbody>
+          {% for a in d.attachments %}
+            <tr>
+              <td class="text-break">{{ a.filename }}<div class="small text-secondary">{{ a.risk_reason }}</div></td>
+              <td class="small">{{ a.content_type }}</td>
+              <td class="text-end small">{{ a.size_bytes }} B</td>
+              <td><code class="small text-break">{{ a.sha256 }}</code></td>
+              <td><span class="badge-threat threat-{{ 'malicious' if a.risk_level == 'high' else ('suspicious' if a.risk_level == 'medium' else 'safe') }}">{{ a.risk_level }}</span>
+                {% if a.vt_status == 'completed' %}<div class="small mt-1">VirusTotal: <span class="{{ 'text-danger' if a.vt_malicious else 'text-safe' }}">{{ a.vt_malicious }} flag(s)</span></div>
+                {% elif a.vt_status %}<div class="small text-secondary mt-1">VirusTotal: {{ a.vt_status|replace('_', ' ') }}</div>{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="text-secondary small">No attachments.</div>{% endif %}
+    </div>
+
+    <div class="card p-4 mb-4" id="feedback-card" data-scan-id="{{ d.scan.id }}">
+      <h2 class="h6 text-secondary text-uppercase mb-3">Is this verdict right?</h2>
+      {% if d.feedback %}
+        <p class="small mb-0">You marked this verdict as <strong>{{ 'correct' if d.feedback.agrees else 'incorrect' }}</strong>{% if d.feedback.expected_classification %} (expected: {{ d.feedback.expected_classification }}){% endif %}. Thanks, this helps tune detection.</p>
+      {% endif %}
+      <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+        <button class="btn btn-sm btn-outline-accent" type="button" data-agree="true">✓ Looks right</button>
+        <button class="btn btn-sm btn-outline-secondary" type="button" data-agree="false">✗ Looks wrong</button>
+      </div>
+      <div id="wrong-options" class="d-none mt-3">
+        <label class="form-label small" for="expected">What should it have been?</label>
+        <div class="d-flex gap-2">
+          <select id="expected" class="form-select form-select-sm w-auto">
+            <option value="">Not sure</option>
+            <option value="safe">Safe</option>
+            <option value="suspicious">Suspicious</option>
+            <option value="spoofed">Spoofed</option>
+            <option value="malicious">Malicious</option>
+          </select>
+          <button id="save-wrong" class="btn btn-sm btn-accent" type="button">Save feedback</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-4">
+      <h2 class="h6 text-secondary text-uppercase mb-3">Extracted URLs &amp; reputation</h2>
+      {% if d.urls %}
+      <div class="table-responsive">
+        <table class="table table-dark align-middle mb-0">
+          <thead><tr><th>URL</th><th>Status</th><th class="text-center">Malicious</th><th class="text-center">Suspicious</th><th class="text-center">Harmless</th></tr></thead>
+          <tbody>
+          {% for u in d.urls %}
+            <tr>
+              <td class="text-break small">{{ u.url }}</td>
+              <td><span class="small">{{ u.status }}</span>{% if u.message %}<div class="small text-secondary">{{ u.message }}</div>{% endif %}</td>
+              <td class="text-center {{ 'text-danger fw-bold' if u.malicious }}">{{ u.malicious }}</td>
+              <td class="text-center {{ 'text-warn' if u.suspicious }}">{{ u.suspicious }}</td>
+              <td class="text-center">{{ u.harmless }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="text-secondary small">No URLs were found in this message.</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/report.js') }}"></script>{% endblock %}

@@ -1,0 +1,52 @@
+# Full local stack: MySQL + MailHog + the web app.
+#   docker compose up --build        -> app at http://localhost:8080
+#   MailHog UI at http://localhost:8025, SMTP for test mail on localhost:1025
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: email_threat_platform
+      MYSQL_USER: threat_app          # must NOT be root: root is managed by MYSQL_ROOT_PASSWORD
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # $$ defers expansion to the container shell, so special characters in the password are safe
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 60s
+    restart: unless-stopped
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      FLASK_CONFIG: production
+      SESSION_COOKIE_SECURE: "false"      # set true once served over HTTPS
+      MYSQL_HOST: db
+      MYSQL_USER: threat_app
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: email_threat_platform
+      MAILHOG_API_URL: http://mailhog:8025/api/v2/messages
+    ports:
+      - "8080:8000"   # host:container, app listens on 8000 inside the container
+    depends_on:
+      db:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  db-data:
