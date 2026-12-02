@@ -1,5 +1,7 @@
 # ThreatLens — Email Threat Analysis & Phishing Detection Platform
 
+[![CI](https://github.com/Vekeshhari/Email-threat-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/Vekeshhari/Email-threat-analysis/actions/workflows/ci.yml)
+
 A full-stack cybersecurity web application that analyses emails for phishing, sender spoofing,
 lookalike domains and characters, suspicious keywords, deceptive links and malicious URLs.
 It began as a Tkinter desktop tool (preserved unchanged in `legacy/`) and was rebuilt as a
